@@ -269,16 +269,28 @@ func cacheGuildChannel(guild *Guild, channel *Channel, cache *Cache) {
 		return
 	}
 
-	if guild.Channels == nil {
-		return
-	}
-
 	initGuildChannelCollections(channel, cache)
 
-	guild.Channels.Upsert(channel.ID, *channel, func(cached *Channel) {
-		cached.updateProperties(channel)
-		*channel = *cached
-	})
+	switch channel.Type {
+	default:
+		if guild.Channels == nil {
+			break
+		}
+		guild.Channels.Upsert(channel.ID, *channel, func(cached *Channel) {
+			cached.updateProperties(channel)
+			*channel = *cached
+		})
+	case ChannelTypeAnnouncementThread,
+		ChannelTypePublicThread,
+		ChannelTypePrivateThread:
+		if guild.Threads == nil {
+			break
+		}
+		guild.Threads.Upsert(channel.ID, *channel, func(cached *Channel) {
+			cached.updateProperties(channel)
+			*channel = *cached
+		})
+	}
 }
 
 func uncacheChannel(channel *Channel, cache *Cache) {
@@ -298,33 +310,6 @@ func uncacheChannel(channel *Channel, cache *Cache) {
 	} else if channel.Type == ChannelTypeGroupDM {
 		cache.GroupDMChannels.Delete(channel.ID)
 	}
-}
-
-func cacheThread(thread *Channel, cache *Cache) {
-	if cache == nil {
-		return
-	}
-
-	guild, ok := cache.Guilds.Get(*thread.GuildID)
-	if !ok {
-		return
-	}
-	cacheGuildThread(&guild, thread, cache)
-}
-
-func cacheGuildThread(guild *Guild, thread *Channel, cache *Cache) {
-	if cache == nil {
-		return
-	}
-
-	if guild.Threads == nil {
-		return
-	}
-
-	initGuildThreadCollections(thread, cache)
-	guild.Threads.Upsert(thread.ID, *thread, func(cached *Channel) {
-		cached.updateProperties(thread)
-	})
 }
 
 func uncacheThread(guildID ID, id ID, cache *Cache) *Channel {

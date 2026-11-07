@@ -419,7 +419,7 @@ func (r *REST) CreateThread(ctx context.Context, channelID ID, opts CreateThread
 		return Channel{}, err
 	}
 
-	cacheThread(&resp, r.Cache)
+	cacheChannel(&resp, r.Cache)
 	return resp, nil
 }
 
@@ -436,7 +436,7 @@ func (r *REST) CreateThreadFromMessage(ctx context.Context, channelID ID, messag
 		return Channel{}, err
 	}
 
-	cacheThread(&resp, r.Cache)
+	cacheChannel(&resp, r.Cache)
 	return resp, nil
 }
 
@@ -461,7 +461,7 @@ func (r *REST) CreateForumPost(ctx context.Context, channelID ID, opts CreateFor
 		return Channel{}, err
 	}
 
-	cacheThread(&resp, r.Cache)
+	cacheChannel(&resp, r.Cache)
 	return resp, nil
 }
 

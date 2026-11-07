@@ -1187,7 +1187,7 @@ func (s *Shard) handleDispatch(packet GatewayPacket) error {
 			return fmt.Errorf("failed to unmarshal THREAD_CREATE data: %w", err)
 		}
 
-		cacheThread(&event.Channel, cache)
+		cacheChannel(&event.Channel, cache)
 		s.gateway.ThreadCreate.emit(event)
 	case "THREAD_UPDATE":
 		event := ThreadUpdateEvent{Shard: s}
@@ -1196,7 +1196,7 @@ func (s *Shard) handleDispatch(packet GatewayPacket) error {
 			return fmt.Errorf("failed to unmarshal THREAD_UPDATE data: %w", err)
 		}
 
-		cacheThread(&event.Channel, cache)
+		cacheChannel(&event.Channel, cache)
 		s.gateway.ThreadUpdate.emit(event)
 	case "THREAD_DELETE":
 		event := ThreadDeleteEvent{Shard: s}
