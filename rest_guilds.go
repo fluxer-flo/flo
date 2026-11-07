@@ -251,6 +251,7 @@ type UpdateMemberOpts struct {
 	CommDisabledUntil *time.Time `json:"communication_disabled_until,omitempty"`
 	TimeoutReason     *string    `json:"timeout_reason,omitempty"`
 	ChannelID         *ID        `json:"channel_id,omitempty"`
+	ConnectionID      *string    `json:"connection_id,omitempty"`
 }
 
 func (r *REST) UpdateMember(ctx context.Context, guildID ID, userID ID, opts UpdateMemberOpts) (Member, error) {
@@ -283,6 +284,7 @@ type UpdateCurrentMemberOpts struct {
 	CommDisabledUntil *time.Time `json:"communication_disabled_until,omitempty"`
 	TimeoutReason     *string    `json:"timeout_reason,omitempty"`
 	ChannelID         *ID        `json:"channel_id,omitempty"`
+	ConnectionID      *string    `json:"connection_id,omitempty"`
 }
 
 func (r *REST) UpdateCurrentMember(ctx context.Context, guildID ID, opts UpdateCurrentMemberOpts) (Member, error) {

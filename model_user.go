@@ -8,15 +8,16 @@ import (
 //go:generate stringer -type=UserNotifSettings -output=model_user_string.go
 
 type User struct {
-	ID            ID        `json:"id"`
-	Username      string    `json:"username"`
-	Discriminator string    `json:"discriminator"`
-	GlobalName    *string   `json:"global_name"`
-	Avatar        *string   `json:"avatar"`
-	AvatarColor   *ColorInt `json:"avatar_color"`
-	Bot           bool      `json:"bot"`
-	System        bool      `json:"system"`
-	Flags         UserFlags `json:"flags"`
+	ID            ID              `json:"id"`
+	Username      string          `json:"username"`
+	Discriminator string          `json:"discriminator"`
+	GlobalName    *string         `json:"global_name"`
+	Avatar        *string         `json:"avatar"`
+	AvatarColor   *ColorInt       `json:"avatar_color"`
+	Bot           bool            `json:"bot"`
+	System        bool            `json:"system"`
+	Flags         UserFlags       `json:"flags"`
+	MentionPref   UserMentionPref `json:"mention_flags"`
 }
 
 func (u *User) CreatedAt() time.Time {
@@ -70,6 +71,14 @@ const (
 	UserFlagBugHunter                 UserFlags = 1 << 3
 	UserFlagFriendlyBot               UserFlags = 1 << 4
 	UserFlagFriendlyBotManualApproval UserFlags = 1 << 5
+)
+
+type UserMentionPref uint
+
+const (
+	UserMentionPrefNone            UserMentionPref = 0
+	UserMentionPrefPreferMention   UserMentionPref = 1
+	UserMentionPrefPreferNoMention UserMentionPref = 2
 )
 
 type UserNotifSettings uint

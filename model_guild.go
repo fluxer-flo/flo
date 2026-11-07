@@ -10,34 +10,38 @@ import (
 //go:generate stringer -type=GuildSplashCardAlignment,GuildVerifLevel,GuildMFALevel,GuildNSFWLevel,GuildExplicitContentFilter -output=model_guild_string.go
 
 type Guild struct {
-	ID                    ID                         `json:"id"`
-	Name                  string                     `json:"name"`
-	Icon                  *string                    `json:"icon"`
-	Banner                *string                    `json:"banner"`
-	BannerWidth           *int                       `json:"banner_width"`
-	BannerHeight          *int                       `json:"banner_height"`
-	Splash                *string                    `json:"splash"`
-	SplashWidth           *int                       `json:"splash_width"`
-	SplashHeight          *int                       `json:"splash_height"`
-	SplashCardAlignment   GuildSplashCardAlignment   `json:"splash_card_alignment"`
-	EmbedSplash           *string                    `json:"embed_splash"`
-	EmbedSplashWidth      *int                       `json:"embed_splash_width"`
-	EmbedSplashHeight     *int                       `json:"embed_splash_height"`
-	VanityURLCode         *string                    `json:"vanity_url_code"`
-	OwnerID               ID                         `json:"owner_id"`
-	SystemChannelID       *ID                        `json:"system_channel_id"`
-	SystemChannelFlags    GuildSystemChannelFlags    `json:"system_channel_flags"`
-	RulesChannelID        *ID                        `json:"rules_channel_id"`
-	AFKChannelID          *ID                        `json:"afk_channel_id"`
-	AFKTimeoutSecs        int                        `json:"afk_timeout"`
-	Features              []GuildFeature             `json:"features"`
-	VerifLevel            GuildVerifLevel            `json:"verification_level"`
-	MFALevel              GuildMFALevel              `json:"mfa_level"`
-	NSFWLevel             GuildNSFWLevel             `json:"nsfw_level"`
-	ExplicitContentFilter GuildExplicitContentFilter `json:"explicit_content_filter"`
-	DefaultMessageNotifs  UserNotifSettings          `json:"default_message_notifications"`
-	DisabledOperations    GuildOperations            `json:"disabled_operations"`
-	MessageHistoryCutoff  *time.Time                 `json:"message_history_cutoff"`
+	ID                       ID                         `json:"id"`
+	Name                     string                     `json:"name"`
+	Icon                     *string                    `json:"icon"`
+	Banner                   *string                    `json:"banner"`
+	BannerWidth              *int                       `json:"banner_width"`
+	BannerHeight             *int                       `json:"banner_height"`
+	Splash                   *string                    `json:"splash"`
+	SplashWidth              *int                       `json:"splash_width"`
+	SplashHeight             *int                       `json:"splash_height"`
+	SplashCardAlignment      GuildSplashCardAlignment   `json:"splash_card_alignment"`
+	EmbedSplash              *string                    `json:"embed_splash"`
+	EmbedSplashWidth         *int                       `json:"embed_splash_width"`
+	EmbedSplashHeight        *int                       `json:"embed_splash_height"`
+	VanityURLCode            *string                    `json:"vanity_url_code"`
+	OwnerID                  ID                         `json:"owner_id"`
+	SystemChannelID          *ID                        `json:"system_channel_id"`
+	SystemChannelFlags       GuildSystemChannelFlags    `json:"system_channel_flags"`
+	RulesChannelID           *ID                        `json:"rules_channel_id"`
+	AFKChannelID             *ID                        `json:"afk_channel_id"`
+	AFKTimeoutSecs           int                        `json:"afk_timeout"`
+	Features                 []GuildFeature             `json:"features"`
+	VerifLevel               GuildVerifLevel            `json:"verification_level"`
+	MFALevel                 GuildMFALevel              `json:"mfa_level"`
+	NSFWLevel                GuildNSFWLevel             `json:"nsfw_level"`
+	ExplicitContentFilter    GuildExplicitContentFilter `json:"explicit_content_filter"`
+	DefaultMessageNotifs     UserNotifSettings          `json:"default_message_notifications"`
+	DisabledOperations       GuildOperations            `json:"disabled_operations"`
+	MessageHistoryCutoff     *time.Time                 `json:"message_history_cutoff"`
+	MemberCount              *int                       `json:"member_count"`
+	OnlineCount              *int                       `json:"online_count"`
+	ApproximateMemberCount   *int                       `json:"approximate_member_count"`
+	ApproximatePresenceCount *int                       `json:"approximate_presence_count"`
 
 	// Channels is the known channels of the guild.
 	// If the guild is cached, they will be automatically updated.
@@ -388,16 +392,18 @@ func (r *Role) Mention() string {
 }
 
 type Member struct {
-	User              User       `json:"user"`
-	Nick              *string    `json:"nick"`
-	Avatar            *string    `json:"avatar"`
-	Banner            *string    `json:"banner"`
-	AccentColor       *ColorInt  `json:"accent_color"`
-	Roles             []ID       `json:"roles"`
-	JoinedAt          time.Time  `json:"joined_at"`
-	Mute              bool       `json:"mute"`
-	Deaf              bool       `json:"deaf"`
-	CommDisabledUntil *time.Time `json:"communication_disabled_until"`
+	User              User               `json:"user"`
+	Nick              *string            `json:"nick"`
+	Avatar            *string            `json:"avatar"`
+	Banner            *string            `json:"banner"`
+	AccentColor       *ColorInt          `json:"accent_color"`
+	Roles             []ID               `json:"roles"`
+	JoinedAt          time.Time          `json:"joined_at"`
+	Mute              bool               `json:"mute"`
+	Deaf              bool               `json:"deaf"`
+	CommDisabledUntil *time.Time         `json:"communication_disabled_until"`
+	ProfileFlags      MemberProfileFlags `json:"profile_flags"`
+	MentionPref       UserMentionPref    `json:"mention_flags"`
 }
 
 func (m *Member) ID() ID {
@@ -420,6 +426,13 @@ func (m *Member) DisplayName() string {
 		return m.User.DisplayName()
 	}
 }
+
+type MemberProfileFlags uint
+
+const (
+	MemberProfileFlagAvatarUnset MemberProfileFlags = 1 << 0
+	MemberProfileFlagBannerUnset MemberProfileFlags = 1 << 1
+)
 
 // Perms respresents a set of member permissions.
 // The zero value can be used to represent no permissions.
