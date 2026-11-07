@@ -463,5 +463,32 @@ func (r *REST) CreateForumPost(ctx context.Context, channelID ID, opts CreateFor
 
 	cacheThread(&resp, r.Cache)
 	return resp, nil
-
 }
+
+type UpdateThreadOpts struct {
+	Name            *string       `json:"name,omitempty"`
+	Archived        *bool         `json:"archived,omitempty"`
+	AutoArchiveMins *int          `json:"auto_archive_duration,omitempty"`
+	Locked          *bool         `json:"locked,omitempty"`
+	RateLimitSecs   *int          `json:"rate_limit_per_user,omitempty"`
+	Flags           *ChannelFlags `json:"flags,omitempty"`
+	AppliedTags     []ID          `json:"applied_tags,omitzero"`
+	Invitable       *bool         `json:"invitable,omitzero"`
+}
+
+func (r *REST) UpdateThread(ctx context.Context, channelID ID, opts UpdateThreadOpts) (Channel, error) {
+	var resp Channel
+	err := r.RequestJSON(ctx, RESTRequest{
+		Method:  "PATCH",
+		Path:    fmt.Sprintf("/v1/channels/%d", channelID),
+		Bucket:  fmt.Sprintf("channel:update:%d", channelID),
+		Payload: opts,
+	}, &resp)
+	if err != nil {
+		return Channel{}, err
+	}
+
+	cacheChannel(&resp, r.Cache)
+	return resp, nil
+}
+
