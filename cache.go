@@ -65,9 +65,11 @@ func NewCacheDefault() Cache {
 			}
 		},
 		MakeGuildChannel: func() Channel {
+			members := NewCollectionUnlimited[ThreadMember]()
 			messages := NewCollection[Message](messageCount)
 
 			return Channel{
+				Members:  &members,
 				Messages: &messages,
 			}
 		},
@@ -100,18 +102,12 @@ func NewCacheDefault() Cache {
 // This should be used with caution - if you, for example, provide a command that allows any channel ID and looks it up with this method it could easily lead to privilege escalation!
 // If you only want channels from a specific guild, first look it up in Guilds then look it up on [Guild.Channels] if it is present.
 func (c *Cache) Channel(channelID ID) (Channel, bool) {
-	if guildID, ok := c.ChannelGuilds.Get(channelID); ok {
-		guild, ok := c.Guilds.Get(guildID)
-		if ok {
-			return guild.Channels.Get(channelID)
-		}
+	if channel, ok := c.GuildChannel(channelID); ok {
+		return channel, true
 	}
 
-	if guildID, ok := c.ThreadGuilds.Get(channelID); ok {
-		guild, ok := c.Guilds.Get(guildID)
-		if ok {
-			return guild.Threads.Get(channelID)
-		}
+	if channel, ok := c.Thread(channelID); ok {
+		return channel, true
 	}
 
 	if channel, ok := c.DMChannels.Get(channelID); ok {
@@ -124,6 +120,34 @@ func (c *Cache) Channel(channelID ID) (Channel, bool) {
 
 	return Channel{}, false
 
+}
+
+func (c *Cache) GuildChannel(channelID ID) (Channel, bool) {
+	guildID, ok := c.ChannelGuilds.Get(channelID)
+	if !ok {
+		return Channel{}, false
+	}
+
+	guild, ok := c.Guilds.Get(guildID)
+	if !ok {
+		return Channel{}, false
+	}
+
+	return guild.Channels.Get(channelID)
+}
+
+func (c *Cache) Thread(channelID ID) (Channel, bool) {
+	guildID, ok := c.ThreadGuilds.Get(channelID)
+	if !ok {
+		return Channel{}, false
+	}
+
+	guild, ok := c.Guilds.Get(guildID)
+	if !ok {
+		return Channel{}, false
+	}
+
+	return guild.Threads.Get(channelID)
 }
 
 func (c *Cache) UpdateChannel(channelID ID, update func(channel *Channel)) bool {

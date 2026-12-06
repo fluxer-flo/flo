@@ -65,6 +65,7 @@ type Channel struct {
 	// AppliedTags holds the tags applied to the channel, for forum posts.
 	AppliedTags []ID `json:"applied_tags"`
 
+	Members  *Collection[ThreadMember]
 	Messages *Collection[Message]
 }
 
@@ -276,6 +277,22 @@ type ThreadMetadata struct {
 	Invitable        bool       `json:"invitable"`
 	CreateTimestamp  time.Time  `json:"create_timestamp"`
 }
+
+type ThreadMember struct {
+	ID            ID                `json:"id"`
+	UserID        ID                `json:"user_id"`
+	JoinTimestamp time.Time         `json:"join_timestamp"`
+	Flags         ThreadMemberFlags `json:"thread_member_flags"`
+}
+
+type ThreadMemberFlags uint
+
+const (
+	ThreadMemberFlagHasInteracted ThreadMemberFlags = 1 << 0
+	ThreadMemberFlagAllMessages   ThreadMemberFlags = 1 << 1
+	ThreadMemberFlagOnlyMentions  ThreadMemberFlags = 1 << 2
+	ThreadMemberFlagNoMessages    ThreadMemberFlags = 1 << 3
+)
 
 type Message struct {
 	// ID is the globally unique identifier for the message.

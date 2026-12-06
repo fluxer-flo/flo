@@ -492,3 +492,67 @@ func (r *REST) UpdateThread(ctx context.Context, channelID ID, opts UpdateThread
 	return resp, nil
 }
 
+func (r *REST) GetThreadMember(ctx context.Context, channelID ID, userID ID) (ThreadMember, error) {
+	var resp ThreadMember
+	err := r.RequestJSON(ctx, RESTRequest{
+		Method: "GET",
+		Path:   fmt.Sprintf("/v1/channels/%d/thread-members/%d", channelID, userID),
+		Bucket: fmt.Sprintf("channel:thread:member:get:%d", channelID),
+	}, &resp)
+	if err != nil {
+		return ThreadMember{}, err
+	}
+
+	if r.Cache != nil {
+		if thread, ok := r.Cache.Thread(channelID); ok {
+			thread.Members.Set(userID, resp)
+		}
+	}
+
+	return resp, nil
+}
+
+type GetThreadMembersOpts struct {
+	WithMember bool
+	After      ID
+	Limit      int
+}
+
+func (r *REST) GetThreadMembers(ctx context.Context, channelID ID, opts GetThreadMembersOpts) ([]ThreadMember, error) {
+	query := url.Values{}
+	if opts.WithMember {
+		query.Set("with_member", "true")
+	}
+	if opts.After != 0 {
+		query.Set("after", fmt.Sprint(opts.After))
+	}
+
+	var resp []ThreadMember
+	err := r.RequestJSON(ctx, RESTRequest{
+		Method: "GET",
+		Path:   fmt.Sprintf("/v1/channels/%d/thread-members", channelID),
+		Query:  query.Encode(),
+		Bucket: fmt.Sprintf("channel:thread:members:list:%d", channelID),
+	}, &resp)
+	if err != nil {
+		return nil, err
+	}
+
+	if r.Cache != nil {
+		if thread, ok := r.Cache.Thread(channelID); ok {
+			for _, member := range resp {
+				thread.Members.Set(member.ID, member)
+			}
+		}
+	}
+
+	return resp, nil
+
+}
+
+func (r *REST) RemoveThreadMember(ctx context.Context, channelID ID, userID ID) error {
+	return r.RequestNoContent(ctx, RESTRequest{
+		Method: "DELETE",
+		Path:   fmt.Sprintf("/v1/channels/%d/thread-members/%d", userID),
+	})
+}

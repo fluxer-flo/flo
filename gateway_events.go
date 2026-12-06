@@ -17,6 +17,9 @@ type gatewayEvents struct {
 	ThreadUpdate Signal[ThreadUpdateEvent]
 	// ThreadDelete is emitted when a thread is deleted.
 	ThreadDelete Signal[ThreadDeleteEvent]
+	// ThreadMemberUpdate is emitted when the current user's thread member updates.
+	ThreadMemberUpdate  Signal[ThreadMemberUpdateEvent]
+	ThreadMembersUpdate Signal[ThreadMembersUpdateEvent]
 	// MessageCreate is emitted when a user sends a message.
 	MessageCreate Signal[MessageCreateEvent]
 	// MessageUpdate is emitted when a message is updated (not necessarily a user edit).
@@ -124,6 +127,31 @@ type ThreadDeleteEvent struct {
 	ParentID ID          `json:"parent_id"`
 	Type     ChannelType `json:"type"`
 	Cached   *Channel    `json:"-"`
+}
+
+type ThreadMemberUpdateEvent struct {
+	Shard   *Shard `json:"-"`
+	GuildID ID     `json:"guild_id"`
+	ThreadMember
+}
+
+type GatewayThreadMember struct {
+	ThreadMember
+	Member Member `json:"member"`
+}
+
+type ThreadMembersUpdateEvent struct {
+	Shard          *Shard
+	ID             ID
+	GuildID        ID
+	MemberCount    int
+	AddedMembers   []GatewayThreadMember
+	RemovedMembers []RemovedThreadMember
+}
+
+type RemovedThreadMember struct {
+	UserID ID
+	Cached *ThreadMember
 }
 
 // MessageCreateEvent represents a received message.

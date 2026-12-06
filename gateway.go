@@ -1213,6 +1213,68 @@ func (s *Shard) handleDispatch(packet GatewayPacket) error {
 
 		event.Cached = uncacheThread(event.GuildID, event.ID, cache)
 		s.gateway.ThreadDelete.emit(event)
+	case "THREAD_MEMBER_UPDATE":
+		event := ThreadMemberUpdateEvent{Shard: s}
+		err := json.Unmarshal(packet.Data, &event)
+		if err != nil {
+			return fmt.Errorf("failed to unmarshal THREAD_MEMBER_UPDATE data: %w", err)
+		}
+
+		if cache != nil {
+			if thread, ok := cache.Thread(event.ID); ok && thread.Members != nil {
+				thread.Members.Set(event.UserID, event.ThreadMember)
+			}
+		}
+
+		s.gateway.ThreadMemberUpdate.emit(event)
+	case "THREAD_MEMBERS_UPDATE":
+		var raw struct {
+			ID               ID                    `json:"id"`
+			GuildID          ID                    `json:"guild_id"`
+			MemberCount      int                   `json:"member_count"`
+			AddedMembers     []GatewayThreadMember `json:"added_members"`
+			RemovedMemberIDs []ID                  `json:"removed_member_ids"`
+		}
+		err := json.Unmarshal(packet.Data, &raw)
+		if err != nil {
+			return fmt.Errorf("failed to unmarshal THREAD_MEMBERS_UPDATE data: %w", err)
+		}
+
+		removedMembers := make([]RemovedThreadMember, 0, len(raw.AddedMembers))
+
+		var thread Channel
+		var threadCached bool
+		if cache != nil {
+			thread, threadCached = cache.Thread(raw.ID)
+		}
+
+
+		for _, member := range raw.AddedMembers {
+			if threadCached && thread.Members != nil {
+				thread.Members.Set(member.UserID, member.ThreadMember)
+			}
+		}
+
+		for _, id := range raw.RemovedMemberIDs {
+			var cached *ThreadMember
+			if threadCached && thread.Members != nil {
+				cached, _ = thread.Members.Delete(id)
+			}
+
+			removedMembers = append(removedMembers, RemovedThreadMember{
+				UserID: id,
+				Cached: cached,
+			})
+		}
+
+		s.gateway.ThreadMembersUpdate.emit(ThreadMembersUpdateEvent{
+			Shard: s,
+			ID: raw.ID,
+			GuildID: raw.GuildID,
+			MemberCount: raw.MemberCount,
+			AddedMembers: raw.AddedMembers,
+			RemovedMembers: removedMembers,
+		})
 	case "MESSAGE_CREATE":
 		event := MessageCreateEvent{Shard: s}
 		err := json.Unmarshal(packet.Data, &event)
